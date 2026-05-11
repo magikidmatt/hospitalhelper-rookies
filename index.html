@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>AI Medical Robots - Hospital Helper Robots | Magikid STEM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+        }
+        h1, h2, h3, .heading {
+            font-family: 'Fredoka One', cursive;
+        }
+        .step-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+        .step-circle.completed {
+            background-color: #10b981 !important;
+            color: white;
+        }
+        .touch-target {
+            min-height: 48px;
+            min-width: 48px;
+        }
+        .magikid-watermark {
+            position: fixed;
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 0;
+            animation: float 20s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: confetti-fall 3s ease-out forwards;
+            z-index: 9999;
+        }
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        .badge-glow {
+            animation: glow 2s ease-in-out infinite;
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.8); }
+        }
+        .character-bounce {
+            animation: bounce 0.5s ease-in-out;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        .pulse-border {
+            animation: pulse-border 2s ease-in-out infinite;
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: #3b82f6; }
+            50% { border-color: #ef4444; box-shadow: 0 0 20px rgba(239, 68, 68, 0.5); }
+        }
+            /* Animation keyframes */
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px) rotate(-2deg); }
+                75% { transform: translateX(5px) rotate(2deg); }
+            }
+            @keyframes pop {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.15); }
+                100% { transform: scale(1); }
+            }
+            @keyframes star-glow {
+                0%, 100% { filter: brightness(1) drop-shadow(0 0 5px gold); }
+                50% { filter: brightness(1.3) drop-shadow(0 0 15px gold); }
+            }
+            @keyframes slide-up {
+                from { transform: translateY(20px); opacity: 0; }
+                to { transform: translateY(0); opacity: 1; }
+            }
+            .shake {
+                animation: shake 0.4s ease-in-out;
+            }
+            .pop {
+                animation: pop 0.3s ease-out;
+            }
+            .star-animate {
+                animation: star-glow 1s ease-in-out infinite;
+            }
+            .slide-up {
+                animation: slide-up 0.3s ease-out;
+            }
+            .game-card {
+                transition: all 0.2s ease;
+            }
+            .game-card:active {
+                transform: scale(0.95);
+            }
+            .game-card.selected {
+                border-color: #10b981;
+                background-color: #d1fae5;
+            }
+            .game-card.wrong {
+                border-color: #ef4444;
+                background-color: #fee2e2;
+            }
+            .game-card.disabled {
+                opacity: 0.5;
+                pointer-events: none;
+            }
+        .connector-line {
+            width: 3px;
+            height: 40px;
+            background: linear-gradient(to bottom, #3b82f6, #10b981);
+            margin: 0 auto;
+        }
+        .video-thumbnail {
+            cursor: pointer;
+            position: relative;
+        }
+        .video-thumbnail::after {
+            content: '▶';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            color: white;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.5);
+        }
+        .memory-card {
+            user-select: none;
+        }
+        .memory-card.flipped {
+            transform: rotateY(180deg);
+        }
+        .memory-card.matched {
+            transform: scale(0.95);
+            cursor: default;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-green-50 min-h-screen">
+    
+    <!-- Magikid Logo Watermark -->
+    <img src="magikidlogo.png" 
+         alt="" 
+         class="magikid-watermark" 
+         style="top: 10%; left: 5%; width: 200px;"
+         onerror="this.style.display='none'">
+
+    <!-- Progress Bar -->
+    <div class="fixed top-0 left-0 right-0 z-50 bg-white shadow-lg" style="z-index: 100;">
+        <div class="max-w-4xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between mb-2">
+                <img src="magikidlogo.png" 
+                     alt="Magikid" 
+                     class="h-8"
+                     onerror="this.style.display='none'">
+                <span class="text-sm font-bold text-gray-600" id="progress-text">0/6 Steps</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-blue-500 to-green-500 h-full rounded-full transition-all duration-500" 
+                     style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between mt-2">
+                <div class="step-circle bg-gray-300 text-gray-600" id="step-badge-1">1</div>
+                <div class="step-circle bg-gray-300 text-gray-600" id="step-badge-2">2</div>
+                <div class="step-circle bg-gray-300 text-gray-600" id="step-badge-3">3</div>
+                <div class="step-circle bg-gray-300 text-gray-600" id="step-badge-4">4</div>
+                <div class="step-circle bg-gray-300 text-gray-600" id="step-badge-5">5</div>
+                <div class="step-circle bg-gray-300 text-gray-600" id="step-badge-6">6</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spacer for fixed progress bar -->
+    <div style="height: 140px;"></div>
+
+    <!-- Main Content -->
+    <div class="max-w-4xl mx-auto px-4 pb-20">
+
+        <!-- Hero Header -->
+        <div class="text-center mb-12 mt-8">
+            <img src="magikidlogo.png" 
+                 alt="Magikid" 
+                 class="mx-auto mb-6"
+                 style="max-width: 300px;"
+                 onerror="this.style.display='none'">
+            <h1 class="text-5xl md:text-6xl text-blue-600 mb-4">🤖 AI Medical Robots</h1>
+            <p class="text-2xl text-gray-700">Hospital Helper Robots</p>
+            <p class="text-lg text-gray-500 mt-2">for Magikid STEM Rookies</p>
+        </div>
+
+        <!-- Step 1: The Mystery -->
+        <section id="step-1" class="mb-12 bg-white rounded-3xl shadow-xl p-8 border-4 border-red-400 pulse-border">
+            <div class="flex items-center mb-6">
+                <div class="step-circle bg-red-500 text-white mr-4" id="circle-1">1</div>
+                <h2 class="text-4xl text-red-500">🚨 The Mystery</h2>
+            </div>
+            
+            <div class="bg-red-50 rounded-2xl p-6 mb-6">
+                <p class="text-2xl text-gray-800 mb-4">
+                    <strong>Oh no!</strong> 🏥 The hospital is very busy today!
+                </p>
+                <p class="text-xl text-gray-700 mb-4">
+                    Doctors and nurses need help. They have too many patients to take care of!
+                </p>
+                <p class="text-xl text-gray-700 font-bold text-red-600">
+                    Can you help build a robot to save the day? 🤖💙
+                </p>
+            </div>
+
+            <div class="bg-yellow-50 rounded-2xl p-6 mb-6">
+                <p class="text-2xl font-bold text-gray-800 mb-4">🏃 Let's Move!</p>
+                <p class="text-xl text-gray-700 mb-4">Stand up! Let's pretend to be helper robots:</p>
+                <div class="space-y-4">
+                    <div class="bg-white rounded-xl p-4 shadow">
+                        <p class="text-2xl">🤖 Walk like a robot: <em>click-clack, click-clack!</em></p>
+                    </div>
+                    <div class="bg-white rounded-xl p-4 shadow">
+                        <p class="text-2xl">💉 Pretend to give medicine (gently!)</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-4 shadow">
+                        <p class="text-2xl">🩹 Help a patient: "Don't worry, I'll help you feel better!"</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="completeStep(1)" 
+                    class="w-full bg-red-500 hover:bg-red-600 text-white text-3xl font-bold py-4 px-8 rounded-2xl touch-target transition-all hover:scale-105">
+                I Did It! 🎉
+            </button>
+        </section>
+
+        <div class="connector-line"></div>
+
+        <!-- Step 2: Meet the Subject -->
+        <section id="step-2" class="mb-12 bg-white rounded-3xl shadow-xl p-8 border-4 border-blue-400">
+            <div class="flex items-center mb-6">
+                <div class="step-circle bg-gray-300 text-gray-600 mr-4" id="circle-2">2</div>
+                <h2 class="text-4xl text-blue-500">👁️ Meet the Robot</h2>
+            </div>
+
+            <!-- Interactive Robot Character -->
+            <div class="text-center mb-8">
+                <svg id="robot-character" width="200" height="250" viewBox="0 0 200 250" class="mx-auto cursor-pointer" onclick="animateCharacter()">
+                    <!-- Robot Body -->
+                    <rect x="50" y="100" width="100" height="120" rx="10" fill="#3b82f6" stroke="#1e40af" stroke-width="3"/>
+                    
+                    <!-- Robot Head -->
+                    <rect x="60" y="30" width="80" height="70" rx="15" fill="#60a5fa" stroke="#1e40af" stroke-width="3"/>
+                    
+                    <!-- Eyes -->
+                    <circle cx="80" cy="60" r="12" fill="white"/>
+                    <circle cx="120" cy="60" r="12" fill="white"/>
+                    <circle cx="80" cy="60" r="6" fill="#1e40af" id="eye-left"/>
+                    <circle cx="120" cy="60" r="6" fill="#1e40af" id="eye-right"/>
+                    
+                    <!-- Mouth -->
+                    <rect x="85" y="80" width="30" height="8" rx="4" fill="#1e40af" id="mouth"/>
+                    
+                    <!-- Antenna -->
+                    <line x1="100" y1="30" x2="100" y2="10" stroke="#1e40af" stroke-width="3"/>
+                    <circle cx="100" cy="10" r="8" fill="#ef4444" id="antenna-light"/>
+                    
+                    <!-- Arms -->
+                    <rect x="20" y="110" width="30" height="15" rx="7" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+                    <rect x="150" y="110" width="30" height="15" rx="7" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+                    
+                    <!-- Medical Cross -->
+                    <rect x="85" y="130" width="30" height="30" rx="5" fill="white"/>
+                    <rect x="93" y="122" width="14" height="46" rx="2" fill="red"/>
+                    <rect x="72" y="143" width="56" height="14" rx="2" fill="red"/>
+                    
+                    <!-- Wheels -->
+                    <circle cx="70" cy="225" r="15" fill="#1f2937"/>
+                    <circle cx="130" cy="225" r="15" fill="#1f2937"/>
+                    <circle cx="70" cy="225" r="7" fill="#4b5563"/>
+                    <circle cx="130" cy="225" r="7" fill="#4b5563"/>
+                </svg>
+                <p class="text-xl text-gray-600 mt-4">👆 Tap the robot to see it dance!</p>
+            </div>
+
+            <!-- Fun Facts -->
+            <div class="grid md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-blue-50 rounded-2xl p-6 text-center">
+                    <p class="text-6xl mb-3">💊</p>
+                    <p class="text-lg font-bold text-gray-800">Medicine Helper</p>
+                    <p class="text-sm text-gray-600 mt-2">Robots can bring medicine to patients safely</p>
+                </div>
+                <div class="bg-green-50 rounded-2xl p-6 text-center">
+                    <p class="text-6xl mb-3">🩺</p>
+                    <p class="text-lg font-bold text-gray-800">Health Checker</p>
+                    <p class="text-sm text-gray-600 mt-2">Robots can check your temperature</p>
+                </div>
+                <div class="bg-yellow-50 rounded-2xl p-6 text-center">
+                    <p class="text-6xl mb-3">❤️</p>
+                    <p class="text-lg font-bold text-gray-800">Heart Helper</p>
+                    <p class="text-sm text-gray-600 mt-2">Robots help doctors save lives</p>
+                </div>
+            </div>
+
+            <!-- Video Section -->
+            <div class="bg-gradient-to-r from-blue-100 to-purple-100 rounded-2xl p-4 mb-6">
+                <p class="text-xl font-bold text-gray-800 mb-3 text-center">🎬 Watch: Robot Helper in Action!</p>
+                <div class="video-container rounded-xl overflow-hidden shadow-lg relative" 
+                     style="height: 350px; background: linear-gradient(180deg, #bfdbfe 0%, #bbf7d0 100%);"
+                     id="videoScene">
+                    
+                    <!-- Scene: Detailed Hospital Room -->
+                    <div id="videoContent" class="w-full h-full relative overflow-hidden">
+                        <!-- Hospital Room Background -->
+                        <div class="absolute inset-0">
+                            <!-- Wall -->
+                            <div class="absolute top-0 left-0 right-0 h-48 bg-gradient-to-b from-blue-50 to-blue-100"></div>
+                            <!-- Floor -->
+                            <div class="absolute bottom-0 left-0 right-0 h-32 bg-gray-200"></div>
+                            <!-- Door -->
+                            <div class="absolute top-20 right-8 w-20 h-32 bg-yellow-100 border-4 border-yellow-400 rounded-t-lg">
+                                <div class="absolute top-12 right-2 w-3 h-3 bg-yellow-600 rounded-full"></div>
+                            </div>
+                            <!-- Window -->
+                            <div class="absolute top-8 left-8 w-16 h-20 bg-blue-200 border-4 border-blue-400 rounded-lg">
+                                <div class="absolute top-1/2 left-0 right-0 h-1 bg-blue-400"></div>
+                                <div class="absolute left-1/2 top-0 bottom-0 w-1 bg-blue-400"></div>
+                            </div>
+                            <!-- Clock on wall -->
+                            <div class="absolute top-12 left-1/2 transform -translate-x-1/2">
+                                <div class="w-12 h-12 bg-white rounded-full border-4 border-gray-400 relative">
+                                    <div class="absolute top-1 left-1/2 w-0.5 h-3 bg-black origin-bottom transform -translate-x-1/2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Hospital Bed (Left Side) -->
+                        <div class="absolute bottom-40 left-4">
+                            <!-- Bed Frame -->
+                            <div class="w-40 h-20 bg-blue-200 rounded-lg border-4 border-blue-500 relative">
+                                <!-- Pillow -->
+                                <div class="absolute top-1 left-1 w-12 h-10 bg-white rounded-lg"></div>
+                                <!-- Blanket -->
+                                <div class="absolute bottom-0 left-0 right-0 h-10 bg-green-200 rounded-b-lg"></div>
+                            </div>
+                            <!-- Bed Legs -->
+                            <div class="w-3 h-12 bg-gray-400 absolute -bottom-11 left-4"></div>
+                            <div class="w-3 h-12 bg-gray-400 absolute -bottom-11 right-4"></div>
+                            <!-- Headboard -->
+                            <div class="absolute -top-8 left-0 w-40 h-10 bg-blue-300 border-4 border-blue-500 rounded-t-lg"></div>
+                        </div>
+                        
+                        <!-- Patient in Bed (Emoji style for visibility) -->
+                        <div id="patientEmoji" class="absolute bottom-48 left-8 z-5">
+                            <div class="text-5xl">🧒</div>
+                            <!-- Thermometer -->
+                            <div class="absolute -right-4 top-6 text-2xl transform -rotate-45">🌡️</div>
+                        </div>
+                        
+                        <!-- Patient Speech Bubble (sick) -->
+                        <div id="patientBubble" class="absolute bottom-64 left-20 bg-white rounded-2xl p-3 shadow-lg opacity-0 transition-opacity duration-500 z-10" style="min-width: 100px;">
+                            <p class="text-base font-bold">🤒 Feel sick...</p>
+                            <div class="absolute -bottom-2 left-6 w-0 h-0 border-l-6 border-r-6 border-t-8 border-l-transparent border-r-transparent border-t-white"></div>
+                        </div>
+                        
+                        <!-- IV Stand -->
+                        <div class="absolute bottom-40 left-56">
+                            <div class="w-1 h-40 bg-gray-400"></div>
+                            <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-8 h-12 bg-blue-300 rounded-lg border-2 border-blue-500">
+                                <div class="w-4 h-4 bg-blue-200 rounded-full mx-auto mt-1"></div>
+                            </div>
+                            <div class="absolute top-12 -right-8 w-12 h-0.5 bg-gray-400"></div>
+                        </div>
+                        
+                        <!-- Robot (Starts off-screen right) -->
+                        <div id="videoRobot" class="absolute bottom-44 right-0 transform translate-x-full transition-all duration-1000">
+                            <div class="relative">
+                                <svg width="80" height="110" viewBox="0 0 80 110">
+                                    <!-- Robot Wheels -->
+                                    <circle cx="25" cy="105" r="8" fill="#1f2937"/>
+                                    <circle cx="55" cy="105" r="8" fill="#1f2937"/>
+                                    <circle cx="25" cy="105" r="3" fill="#4b5563"/>
+                                    <circle cx="55" cy="105" r="3" fill="#4b5563"/>
+                                    
+                                    <!-- Robot Body -->
+                                    <rect x="15" y="35" width="50" height="65" rx="10" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+                                    
+                                    <!-- Medical Cross on Body -->
+                                    <rect x="30" y="45" width="20" height="20" rx="3" fill="white"/>
+                                    <rect x="37" y="40" width="6" height="30" fill="red"/>
+                                    <rect x="25" y="52" width="30" height="6" fill="red"/>
+                                    
+                                    <!-- Robot Head -->
+                                    <rect x="20" y="8" width="40" height="35" rx="8" fill="#60a5fa" stroke="#1e40af" stroke-width="2"/>
+                                    
+                                    <!-- Eyes (LED screens) -->
+                                    <rect x="28" y="19" width="8" height="6" rx="2" fill="#10b981"/>
+                                    <rect x="44" y="19" width="8" height="6" rx="2" fill="#10b981"/>
+                                    <!-- Eye shine -->
+                                    <circle cx="30" cy="21" r="1.5" fill="white"/>
+                                    <circle cx="46" cy="21" r="1.5" fill="white"/>
+                                    
+                                    <!-- Mouth (display) -->
+                                    <rect x="30" y="27" width="20" height="4" rx="1" fill="#fbbf24"/>
+                                    
+                                    <!-- Antenna with light -->
+                                    <line x1="40" y1="8" x2="40" y2="0" stroke="#1e40af" stroke-width="2"/>
+                                    <circle cx="40" cy="0" r="4" fill="#ef4444" id="robotLight"/>
+                                    
+                                    <!-- Left Arm (Medicine dispenser) -->
+                                    <rect x="0" y="45" width="18" height="8" rx="4" fill="#10b981" stroke="#059669" stroke-width="1"/>
+                                    <circle cx="5" cy="49" r="3" fill="#059669"/>
+                                    
+                                    <!-- Right Arm (Thermometer) -->
+                                    <rect x="62" y="45" width="18" height="8" rx="4" fill="#10b981" stroke="#059669" stroke-width="1"/>
+                                    <rect x="78" y="47" width="10" height="1" fill="#ef4444" id="thermometer"/>
+                                </svg>
+                                
+                                <!-- Robot Speech Bubble -->
+                                <div id="robotBubble" class="absolute -top-12 left-20 bg-blue-500 text-white rounded-2xl p-2 shadow-lg opacity-0 transition-opacity duration-500" style="min-width: 100px;">
+                                    <p class="text-xs font-bold" id="robotSpeech">Hello!</p>
+                                    <div class="absolute -bottom-2 left-8 w-0 h-0 border-l-8 border-r-8 border-t-8 border-transparent border-t-blue-500 transform translate-y-full"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Medicine Bottle (appears during scene) -->
+                        <div id="medicineBottle" class="absolute bottom-48 left-72 opacity-0 transition-opacity duration-500">
+                            <div class="relative">
+                                <div class="w-8 h-12 bg-orange-200 border-2 border-orange-400 rounded-lg">
+                                    <div class="absolute -top-2 left-1/2 transform -translate-x-1/2 w-3 h-3 bg-orange-400 rounded-t-full"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Heart Display (shows vitals) -->
+                        <div id="heartDisplay" class="absolute top-20 right-32 bg-white rounded-xl p-3 shadow-lg opacity-0 transition-all duration-500 transform scale-0">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-2xl">❤️</span>
+                                <span class="text-lg font-bold text-red-500" id="heartRate">72</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Play Button Overlay -->
+                        <div id="playOverlay" class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-20 cursor-pointer z-10" onclick="startVideo()">
+                            <div class="w-24 h-24 bg-red-500 rounded-full flex items-center justify-center shadow-2xl transform hover:scale-110 transition-transform animate-pulse">
+                                <span class="text-5xl text-white ml-1">▶</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Video Status -->
+                <div id="videoStatus" class="text-center mt-3">
+                    <p class="text-lg font-bold text-gray-600">👆 Tap the play button to watch!</p>
+                </div>
+                
+                <!-- Scene Progress Dots -->
+                <div class="flex justify-center space-x-2 mt-3" id="sceneDots">
+                    <div class="w-3 h-3 rounded-full bg-gray-300" id="sceneDot0"></div>
+                    <div class="w-3 h-3 rounded-full bg-gray-300" id="sceneDot1"></div>
+                    <div class="w-3 h-3 rounded-full bg-gray-300" id="sceneDot2"></div>
+                    <div class="w-3 h-3 rounded-full bg-gray-300" id="sceneDot3"></div>
+                    <div class="w-3 h-3 rounded-full bg-gray-300" id="sceneDot4"></div>
+                </div>
+            </div>
+
+            <!-- Discussion Question -->
+            <div class="bg-purple-50 rounded-2xl p-6 mb-6 border-2 border-purple-300">
+                <p class="text-2xl font-bold text-purple-700 mb-2">💬 Discussion Time!</p>
+                <p class="text-xl text-gray-700">Tell your classmate: What would YOU want a hospital robot to do for you? 🤔</p>
+            </div>
+
+            <button onclick="completeStep(2)" 
+                    class="w-full bg-blue-500 hover:bg-blue-600 text-white text-3xl font-bold py-4 px-8 rounded-2xl touch-target transition-all hover:scale-105">
+                I Met the Robot! 👀
+            </button>
+        </section>
+
+        <div class="connector-line"></div>
+
+        <!-- Step 3: Gear Up -->
+        <section id="step-3" class="mb-12 bg-white rounded-3xl shadow-xl p-8 border-4 border-green-400">
+            <div class="flex items-center mb-6">
+                <div class="step-circle bg-gray-300 text-gray-600 mr-4" id="circle-3">3</div>
+                <h2 class="text-4xl text-green-500">🎒 Gear Up!</h2>
+            </div>
+
+            <p class="text-2xl text-gray-700 mb-6">Check each item to get ready for your mission!</p>
+
+            <div class="space-y-4 mb-6">
+                <div class="checklist-item bg-gray-50 rounded-2xl p-6 flex items-center cursor-pointer touch-target" 
+                     onclick="toggleCheck(1)" 
+                     id="check-1">
+                    <div class="w-12 h-12 rounded-xl border-4 border-gray-300 mr-4 flex items-center justify-center text-3xl" id="check-icon-1">⬜</div>
+                    <div>
+                        <p class="text-2xl font-bold text-gray-800">Kind Heart ❤️</p>
+                        <p class="text-lg text-gray-600">To help patients feel better</p>
+                    </div>
+                </div>
+
+                <div class="checklist-item bg-gray-50 rounded-2xl p-6 flex items-center cursor-pointer touch-target" 
+                     onclick="toggleCheck(2)" 
+                     id="check-2">
+                    <div class="w-12 h-12 rounded-xl border-4 border-gray-300 mr-4 flex items-center justify-center text-3xl" id="check-icon-2">⬜</div>
+                    <div>
+                        <p class="text-2xl font-bold text-gray-800">Curious Brain 🧠</p>
+                        <p class="text-lg text-gray-600">To learn how robots work</p>
+                    </div>
+                </div>
+
+                <div class="checklist-item bg-gray-50 rounded-2xl p-6 flex items-center cursor-pointer touch-target" 
+                     onclick="toggleCheck(3)" 
+                     id="check-3">
+                    <div class="w-12 h-12 rounded-xl border-4 border-gray-300 mr-4 flex items-center justify-center text-3xl" id="check-icon-3">⬜</div>
+                    <div>
+                        <p class="text-2xl font-bold text-gray-800">Robot Parts 🔧</p>
+                        <p class="text-lg text-gray-600">Wheels, sensors, and arms</p>
+                    </div>
+                </div>
+
+                <div class="checklist-item bg-gray-50 rounded-2xl p-6 flex items-center cursor-pointer touch-target" 
+                     onclick="toggleCheck(4)" 
+                     id="check-4">
+                    <div class="w-12 h-12 rounded-xl border-4 border-gray-300 mr-4 flex items-center justify-center text-3xl" id="check-icon-4">⬜</div>
+                    <div>
+                        <p class="text-2xl font-bold text-gray-800">Helping Hands 🤲</p>
+                        <p class="text-lg text-gray-600">To build and fix things</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-green-100 rounded-2xl p-4 text-center mb-6">
+                <p class="text-3xl font-bold text-green-700" id="check-status">0/4 Ready!</p>
+            </div>
+
+            <button onclick="completeStep(3)" 
+                    class="w-full bg-green-500 hover:bg-green-600 text-white text-3xl font-bold py-4 px-8 rounded-2xl touch-target transition-all hover:scale-105"
+                    id="gear-up-btn"
+                    disabled>
+                I'm Ready! 🎒
+            </button>
+        </section>
+
+        <div class="connector-line"></div>
+
+        <!-- Step 4: Memory Match Game -->
+        <section id="step-4" class="mb-12 bg-white rounded-3xl shadow-xl p-8 border-4 border-purple-400">
+            <div class="flex items-center mb-6">
+                <div class="step-circle bg-gray-300 text-gray-600 mr-4" id="circle-4">4</div>
+                <h2 class="text-4xl text-purple-500">🎮 Robot Memory Match!</h2>
+            </div>
+
+            <p class="text-xl text-gray-600 mb-4">🔍 Find matching robot parts! Tap 2 cards to match!</p>
+
+            <!-- Mode Selection -->
+            <div class="flex justify-center gap-4 mb-6">
+                <button onclick="setGameMode('easy')" 
+                        id="mode-easy"
+                        class="px-6 py-3 rounded-xl font-bold text-lg transition-all border-4 border-green-300 bg-green-100 text-green-700 hover:bg-green-200">
+                    🌱 Easy (4 pairs)
+                </button>
+                <button onclick="setGameMode('hard')" 
+                        id="mode-hard"
+                        class="px-6 py-3 rounded-xl font-bold text-lg transition-all border-4 border-red-300 bg-red-50 text-red-700 hover:bg-red-100">
+                    🔥 Hard (6 pairs)
+                </button>
+            </div>
+
+            <!-- Memory Match Game -->
+            <div class="bg-orange-50 rounded-2xl p-6 mb-6 border-4 border-orange-400">
+                <!-- Memory Game Grid -->
+                <div class="grid gap-2 mb-4" id="memory-game" style="grid-template-columns: repeat(4, 1fr);">
+                    <!-- Cards will be generated by JavaScript -->
+                </div>
+                
+                <!-- Game Stats -->
+                <div class="flex justify-around items-center mb-4">
+                    <div class="bg-blue-100 rounded-xl px-4 py-2 text-center">
+                        <p class="text-sm text-blue-700">Moves</p>
+                        <p class="text-2xl font-bold text-blue-800" id="memory-moves">0</p>
+                    </div>
+                    <div class="bg-green-100 rounded-xl px-4 py-2 text-center">
+                        <p class="text-sm text-green-700">Matches</p>
+                        <p class="text-2xl font-bold text-green-800" id="memory-matches">0/4</p>
+                    </div>
+                    <div class="bg-yellow-100 rounded-xl px-4 py-2 text-center">
+                        <p class="text-sm text-yellow-700">⭐ Stars</p>
+                        <p class="text-2xl font-bold text-yellow-800" id="memory-stars">★★★</p>
+                    </div>
+                </div>
+                
+                <!-- Win Message -->
+                <div class="bg-yellow-100 rounded-xl p-4 mb-4 text-center hidden" id="memory-win">
+                    <p class="text-2xl font-bold text-yellow-800">🎉 You Found All Pairs!</p>
+                </div>
+                
+                <button onclick="initMemoryGame()" 
+                        class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-6 rounded-xl touch-target transition-all">
+                    🔄 Play Again!
+                </button>
+            </div>
+
+            <!-- Discussion Question -->
+            <div class="bg-purple-50 rounded-2xl p-6 mb-6 border-2 border-purple-300">
+                <p class="text-2xl font-bold text-purple-700 mb-2">💬 Discussion Time!</p>
+                <p class="text-xl text-gray-700">Which robot part do you remember best? 🤔</p>
+            </div>
+
+            <button onclick="completeStep(4)" 
+                    class="w-full bg-purple-500 hover:bg-purple-600 text-white text-3xl font-bold py-4 px-8 rounded-2xl touch-target transition-all hover:scale-105"
+                    id="step4-btn"
+                    disabled>
+                I Won! 🎮
+            </button>
+        </section>
+
+        <div class="connector-line"></div>
+
+        <!-- Step 5: Activity Games -->
+        <section id="step-5" class="mb-12 bg-white rounded-3xl shadow-xl p-8 border-4 border-yellow-400">
+            <div class="flex items-center mb-6">
+                <div class="step-circle bg-gray-300 text-gray-600 mr-4" id="circle-5">5</div>
+                <h2 class="text-4xl text-yellow-500">🏃 Activity Games!</h2>
+            </div>
+
+            <p class="text-2xl text-gray-700 mb-6">Complete all 3 activities to become a Robot Expert!</p>
+
+            <div class="space-y-4 mb-6">
+                <div class="activity-card bg-red-50 rounded-2xl p-6 cursor-pointer touch-target" 
+                     onclick="completeActivity(1)" 
+                     id="activity-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-3xl mb-2">🏥</p>
+                            <p class="text-2xl font-bold text-gray-800">Hospital Race</p>
+                            <p class="text-lg text-gray-600">Zoom to the patient's room!</p>
+                        </div>
+                        <div class="text-6xl" id="activity-check-1">⬜</div>
+                    </div>
+                </div>
+
+                <div class="activity-card bg-blue-50 rounded-2xl p-6 cursor-pointer touch-target" 
+                     onclick="completeActivity(2)" 
+                     id="activity-2">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-3xl mb-2">🩹</p>
+                            <p class="text-2xl font-bold text-gray-800">Bandage Toss</p>
+                            <p class="text-lg text-gray-600">Toss bandages into the bin!</p>
+                        </div>
+                        <div class="text-6xl" id="activity-check-2">⬜</div>
+                    </div>
+                </div>
+
+                <div class="activity-card bg-green-50 rounded-2xl p-6 cursor-pointer touch-target" 
+                     onclick="completeActivity(3)" 
+                     id="activity-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-3xl mb-2">❤️</p>
+                            <p class="text-2xl font-bold text-gray-800">Heart Beat</p>
+                            <p class="text-lg text-gray-600">Feel the heartbeat rhythm!</p>
+                        </div>
+                        <div class="text-6xl" id="activity-check-3">⬜</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-yellow-100 rounded-2xl p-4 text-center mb-6">
+                <p class="text-3xl font-bold text-yellow-700" id="activity-status">0/3 Activities Done!</p>
+            </div>
+        </section>
+
+        <div class="connector-line"></div>
+
+        <!-- Step 6: The Big Idea -->
+        <section id="step-6" class="mb-12 bg-white rounded-3xl shadow-xl p-8 border-4 border-indigo-400">
+            <div class="flex items-center mb-6">
+                <div class="step-circle bg-gray-300 text-gray-600 mr-4" id="circle-6">6</div>
+                <h2 class="text-4xl text-indigo-500">🧠 The Big Idea</h2>
+            </div>
+
+            <p class="text-2xl text-gray-700 mb-6">Let's review what we learned!</p>
+
+            <!-- Algorithm Flowchart -->
+            <div class="bg-indigo-50 rounded-2xl p-6 mb-6">
+                <p class="text-2xl font-bold text-gray-800 mb-4">📊 How Robots Help: Step by Step</p>
+                
+                <svg width="100%" height="500" viewBox="0 0 400 500" class="mx-auto">
+                    <!-- Step 1 -->
+                    <rect x="100" y="20" width="200" height="60" rx="10" fill="#3b82f6" id="flow-1"/>
+                    <text x="200" y="55" text-anchor="middle" font-size="18" fill="white" font-weight="bold">1. See a Patient</text>
+                    
+                    <line x1="200" y1="80" x2="200" y2="120" stroke="#1e40af" stroke-width="3" marker-end="url(#arrowhead)"/>
+                    
+                    <!-- Step 2 -->
+                    <rect x="100" y="120" width="200" height="60" rx="10" fill="#10b981"/>
+                    <text x="200" y="155" text-anchor="middle" font-size="18" fill="white" font-weight="bold">2. Drive to Them</text>
+                    
+                    <line x1="200" y1="180" x2="200" y2="220" stroke="#1e40af" stroke-width="3"/>
+                    
+                    <!-- Step 3 -->
+                    <rect x="100" y="220" width="200" height="60" rx="10" fill="#f59e0b"/>
+                    <text x="200" y="255" text-anchor="middle" font-size="18" fill="white" font-weight="bold">3. Give Medicine</text>
+                    
+                    <line x1="200" y1="280" x2="200" y2="320" stroke="#1e40af" stroke-width="3"/>
+                    
+                    <!-- Step 4 -->
+                    <rect x="100" y="320" width="200" height="60" rx="10" fill="#ef4444"/>
+                    <text x="200" y="355" text-anchor="middle" font-size="18" fill="white" font-weight="bold">4. Patient Smiles! 😊</text>
+                    
+                    <line x1="200" y1="380" x2="200" y2="420" stroke="#1e40af" stroke-width="3"/>
+                    
+                    <!-- Step 5 -->
+                    <rect x="100" y="420" width="200" height="60" rx="10" fill="#8b5cf6"/>
+                    <text x="200" y="455" text-anchor="middle" font-size="18" fill="white" font-weight="bold">5. Help Again! 🔄</text>
+                    
+                    <!-- Arrow marker -->
+                    <defs>
+                        <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+                            <polygon points="0 0, 10 5, 0 10" fill="#1e40af"/>
+                        </marker>
+                    </defs>
+                </svg>
+            </div>
+
+            <!-- Key Concepts -->
+            <div class="space-y-4 mb-6">
+                <div class="bg-blue-100 rounded-2xl p-6">
+                    <p class="text-2xl font-bold text-blue-800 mb-2">💡 Robots Follow Steps</p>
+                    <p class="text-xl text-gray-700">Robots do exactly what we tell them, step by step!</p>
+                </div>
+                <div class="bg-green-100 rounded-2xl p-6">
+                    <p class="text-2xl font-bold text-green-800 mb-2">💡 Robots Help People</p>
+                    <p class="text-xl text-gray-700">Robots make hard jobs easier for doctors and nurses.</p>
+                </div>
+                <div class="bg-yellow-100 rounded-2xl p-6">
+                    <p class="text-2xl font-bold text-yellow-800 mb-2">💡 You Can Build Robots!</p>
+                    <p class="text-xl text-gray-700">With practice, YOU can become a robot engineer!</p>
+                </div>
+            </div>
+
+            <!-- Discussion Question -->
+            <div class="bg-indigo-50 rounded-2xl p-6 mb-6 border-2 border-indigo-300">
+                <p class="text-2xl font-bold text-indigo-700 mb-2">💬 Discussion Time!</p>
+                <p class="text-xl text-gray-700">Tell your classmate: How did the robot solve the mystery from Step 1? 🤔</p>
+            </div>
+
+            <button onclick="completeStep(6)" 
+                    class="w-full bg-indigo-500 hover:bg-indigo-600 text-white text-3xl font-bold py-4 px-8 rounded-2xl touch-target transition-all hover:scale-105">
+                I Understand! 🧠
+            </button>
+        </section>
+
+        <!-- Reward Section -->
+        <section id="reward-section" class="mb-12 bg-gradient-to-br from-yellow-200 to-orange-200 rounded-3xl shadow-2xl p-8 border-4 border-yellow-400" 
+                 style="display: none;" 
+                 id="reward-section-content">
+            
+            <div class="text-center">
+                <h2 class="text-6xl mb-6">🎉 Level Up! 🎉</h2>
+                
+                <!-- Animated Stars -->
+                <div class="flex justify-center space-x-4 mb-8">
+                    <span class="text-6xl animate-bounce" style="animation-delay: 0s;">⭐</span>
+                    <span class="text-6xl animate-bounce" style="animation-delay: 0.2s;">🌟</span>
+                    <span class="text-6xl animate-bounce" style="animation-delay: 0.4s;">⭐</span>
+                    <span class="text-6xl animate-bounce" style="animation-delay: 0.6s;">🌟</span>
+                    <span class="text-6xl animate-bounce" style="animation-delay: 0.8s;">⭐</span>
+                </div>
+
+                <!-- Digital Badge -->
+                <div class="bg-white rounded-3xl p-8 max-w-md mx-auto shadow-xl badge-glow mb-8">
+                    <img src="magikidlogo.png" 
+                         alt="Magikid" 
+                         class="h-12 mx-auto mb-4"
+                         onerror="this.style.display='none'">
+                    
+                    <!-- Badge Icon -->
+                    <svg width="150" height="150" viewBox="0 0 150 150" class="mx-auto mb-4">
+                        <circle cx="75" cy="75" r="60" fill="#3b82f6" opacity="0.2"/>
+                        <circle cx="75" cy="75" r="50" fill="#3b82f6"/>
+                        <rect x="55" y="45" width="40" height="35" rx="8" fill="#60a5fa"/>
+                        <circle cx="65" cy="62" r="5" fill="white"/>
+                        <circle cx="85" cy="62" r="5" fill="white"/>
+                        <rect x="68" y="70" width="14" height="6" rx="3" fill="white"/>
+                        <rect x="60" y="90" width="30" height="30" rx="5" fill="white"/>
+                        <rect x="67" y="85" width="16" height="20" rx="2" fill="#ef4444"/>
+                        <rect x="65" y="97" width="20" height="8" rx="2" fill="#ef4444"/>
+                    </svg>
+                    
+                    <h3 class="text-3xl font-bold text-gray-800 mb-2">Medical Robot Expert Badge</h3>
+                    <p class="text-xl text-gray-600">Official Magikid STEM Rookie! 🤖</p>
+                </div>
+
+                <!-- What You Learned -->
+                <div class="bg-white rounded-2xl p-6 max-w-lg mx-auto mb-8 text-left">
+                    <p class="text-2xl font-bold text-gray-800 mb-4">📚 What You Learned:</p>
+                    <ul class="space-y-3">
+                        <li class="text-xl text-gray-700">✅ Robots can help in hospitals</li>
+                        <li class="text-xl text-gray-700">✅ How to build a robot step by step</li>
+                        <li class="text-xl text-gray-700">✅ Robots follow instructions</li>
+                        <li class="text-xl text-gray-700">✅ You can be a robot engineer!</li>
+                    </ul>
+                </div>
+
+                <!-- Sound Button -->
+                <button onclick="playRobotSound()" 
+                        class="bg-blue-500 hover:bg-blue-600 text-white text-2xl font-bold py-3 px-8 rounded-2xl touch-target mb-6 mr-4">
+                    🔊 Hear Robot Sounds!
+                </button>
+
+                <!-- Exit Button -->
+                <button onclick="exitCelebration()" 
+                        class="bg-green-500 hover:bg-green-600 text-white text-2xl font-bold py-3 px-8 rounded-2xl touch-target">
+                    Finish! 🎊
+                </button>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center py-8 border-t-2 border-gray-200">
+            <img src="magikidlogo.png" 
+                 alt="Magikid" 
+                 class="h-10 mx-auto mb-4"
+                 onerror="this.style.display='none'">
+            <p class="text-lg text-gray-600">Magikid AI Robotics Lab</p>
+            <p class="text-md text-gray-500">Empowering Young Minds Through Robotics</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // ============ STATE MANAGEMENT ============
+        let completedSteps = new Set();
+        let checkedItems = new Set();
+        let completedActivities = new Set();
+
+        // ============ PROGRESS TRACKING ============
+        function completeStep(n) {
+            completedSteps.add(n);
+            updateProgress();
+            
+            // Update step circle
+            const circle = document.getElementById(`circle-${n}`);
+            circle.classList.remove('bg-gray-300', 'text-gray-600');
+            circle.classList.add('completed');
+            circle.innerHTML = '✓';
+            
+            // Update step badge in progress bar
+            const badge = document.getElementById(`step-badge-${n}`);
+            badge.classList.remove('bg-gray-300', 'text-gray-600');
+            badge.classList.add('bg-green-500', 'text-white');
+            badge.innerHTML = '✓';
+            
+            // Scroll to next step or show reward
+            if (n < 6) {
+                setTimeout(() => {
+                    document.getElementById(`step-${n+1}`).scrollIntoView({ behavior: 'smooth' });
+                }, 500);
+            } else {
+                // Show reward section
+                setTimeout(() => {
+                    document.getElementById('reward-section-content').style.display = 'block';
+                    document.getElementById('reward-section-content').scrollIntoView({ behavior: 'smooth' });
+                    showConfetti();
+                }, 500);
+            }
+        }
+
+        function updateProgress() {
+            const total = completedSteps.size;
+            const percent = (total / 6) * 100;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+            document.getElementById('progress-text').textContent = `${total}/6 Steps`;
+        }
+
+        // ============ CHARACTER ANIMATION ============
+        function animateCharacter() {
+            const svg = document.getElementById('robot-character');
+            svg.classList.add('character-bounce');
+            
+            // Animate eyes
+            const leftEye = document.getElementById('eye-left');
+            const rightEye = document.getElementById('eye-right');
+            leftEye.setAttribute('r', '8');
+            rightEye.setAttribute('r', '8');
+            
+            // Animate mouth
+            const mouth = document.getElementById('mouth');
+            mouth.setAttribute('width', '40');
+            mouth.setAttribute('x', '80');
+            
+            // Animate antenna
+            const antenna = document.getElementById('antenna-light');
+            antenna.setAttribute('fill', '#10b981');
+            
+            setTimeout(() => {
+                svg.classList.remove('character-bounce');
+                leftEye.setAttribute('r', '6');
+                rightEye.setAttribute('r', '6');
+                mouth.setAttribute('width', '30');
+                mouth.setAttribute('x', '85');
+                antenna.setAttribute('fill', '#ef4444');
+            }, 1000);
+        }
+
+        // ============ CHECKLIST (STEP 3) ============
+        function toggleCheck(item) {
+            if (checkedItems.has(item)) {
+                checkedItems.delete(item);
+                document.getElementById(`check-icon-${item}`).textContent = '⬜';
+            } else {
+                checkedItems.add(item);
+                document.getElementById(`check-icon-${item}`).textContent = '✅';
+            }
+            
+            const total = checkedItems.size;
+            document.getElementById('check-status').textContent = `${total}/4 Ready!`;
+            
+            // Enable button if all checked
+            if (total === 4) {
+                document.getElementById('gear-up-btn').disabled = false;
+                document.getElementById('gear-up-btn').classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+// ============ SEQUENCE GAME (Advanced) ============
+        let sequenceOrder = [];
+        let sequenceComplete = false;
+        let score = 0;
+        let streak = 0;
+        let errors = 0;
+        let hintUsed = false;
+        
+        // Correct sequence: Check → Drive → Medicine → Check Again → Celebrate
+        const correctSequence = ['1', '2', '3', '4', '5'];
+        const stepNames = {
+            '1': 'Check Patient',
+            '2': 'Drive to Room',
+            '3': 'Give Medicine',
+            '4': 'Check Again',
+            '5': 'Celebrate!'
+        };
+        
+        function selectSequenceCard(card) {
+            if (sequenceComplete) return;
+            if (card.classList.contains('disabled')) return;
+            
+            const step = card.dataset.step;
+            const expectedStep = correctSequence[sequenceOrder.length];
+            
+            if (step === expectedStep) {
+                // Correct!
+                sequenceOrder.push(step);
+                
+                // Visual feedback
+                card.classList.add('selected');
+                card.classList.add('pop');
+                document.getElementById(`card-result-${step}`).textContent = numberEmojis[sequenceOrder.length - 1];
+                
+                // Update progress dots
+                document.getElementById(`seq-dot-${sequenceOrder.length}`).textContent = numberEmojis[sequenceOrder.length - 1];
+                document.getElementById(`seq-dot-${sequenceOrder.length}`).classList.remove('bg-gray-200');
+                document.getElementById(`seq-dot-${sequenceOrder.length}`).classList.add('bg-green-500', 'text-white');
+                
+                // Update score
+                score += 100 * (streak + 1);
+                streak++;
+                document.getElementById('current-score').textContent = score;
+                document.getElementById('current-streak').textContent = streak;
+                
+                // Update target display
+                if (sequenceOrder.length < 5) {
+                    document.getElementById('current-target').textContent = `Next: ${stepNames[correctSequence[sequenceOrder.length]]}`;
+                }
+                
+                // Play success sound
+                playSequenceSound(true, sequenceOrder.length);
+                
+                // Animate robot moving closer
+                animateRobotMove(sequenceOrder.length);
+                
+                // Disable this card
+                card.classList.add('disabled');
+                
+                // Check if complete
+                if (sequenceOrder.length === 5) {
+                    sequenceComplete = true;
+                    celebrateWin();
+                }
+            } else {
+                // Wrong!
+                card.classList.add('wrong', 'shake');
+                
+                // Update errors
+                errors++;
+                streak = 0;
+                document.getElementById('current-errors').textContent = errors;
+                document.getElementById('current-streak').textContent = streak;
+                
+                // Show message
+                if (step === '3') {
+                    document.getElementById('game-message').textContent = '❌ Oops! Must check FIRST before medicine!';
+                } else {
+                    document.getElementById('game-message').textContent = `❌ Think again! ${stepNames[expectedStep]} should come next!`;
+                }
+                
+                // Play error sound
+                playSequenceSound(false, 0);
+                
+                // Remove shake after animation
+                setTimeout(() => {
+                    card.classList.remove('wrong', 'shake');
+                }, 400);
+            }
+        }
+        
+        function animateRobotMove(stepNum) {
+            const robot = document.getElementById('game-robot');
+            const robotAntenna = document.getElementById('robot-antenna-game');
+            
+            // Move robot based on progress
+            const moveX = 50 + (stepNum * 60);
+            robot.style.transform = `translate(${moveX}px, 80px)`;
+            
+            // Flash antenna
+            if (robotAntenna) {
+                robotAntenna.setAttribute('fill', '#10b981');
+                setTimeout(() => robotAntenna.setAttribute('fill', '#ef4444'), 300);
+            }
+        }
+        
+        function showHint() {
+            if (hintUsed) {
+                document.getElementById('game-message').textContent = '💡 You already used your hint! Think about what happens first in a hospital...';
+            } else {
+                hintUsed = true;
+                document.getElementById('game-message').textContent = '💡 Doctors always check the patient BEFORE giving any medicine!';
+            }
+        }
+        
+        function celebrateWin() {
+            // Update patient to happy
+            const patient = document.getElementById('game-patient');
+            
+            // Show celebration message
+            document.getElementById('game-message').textContent = '🎉 Mission Complete! Patient is happy! 🎉';
+            document.getElementById('game-message').classList.remove('bg-purple-100');
+            document.getElementById('game-message').classList.add('bg-green-100');
+            
+            // Show final emoji
+            document.getElementById('card-result-5').textContent = '🎉';
+            
+            // Big score bonus
+            score += 500;
+            document.getElementById('current-score').textContent = score;
+            
+            // Play victory sound
+            playVictorySound();
+            
+            // Disable all cards
+            document.querySelectorAll('.sequence-card').forEach(card => {
+                card.classList.add('disabled');
+            });
+            
+            // Show confetti
+            showConfetti();
+        }
+        
+        function resetSequenceGame() {
+            sequenceOrder = [];
+            sequenceComplete = false;
+            score = 0;
+            streak = 0;
+            errors = 0;
+            hintUsed = false;
+            
+            // Reset all cards
+            document.querySelectorAll('.sequence-card').forEach(card => {
+                card.classList.remove('selected', 'wrong', 'shake', 'pop', 'disabled');
+                const step = card.dataset.step;
+                document.getElementById(`card-result-${step}`).textContent = '';
+            });
+            
+            // Reset dots
+            for (let i = 1; i <= 5; i++) {
+                const dot = document.getElementById(`seq-dot-${i}`);
+                dot.textContent = '⬜';
+                dot.classList.remove('bg-green-500', 'text-white');
+                dot.classList.add('bg-gray-200');
+            }
+            
+            // Reset score displays
+            document.getElementById('current-score').textContent = '0';
+            document.getElementById('current-streak').textContent = '0';
+            document.getElementById('current-errors').textContent = '0';
+            
+            // Reset target
+            document.getElementById('current-target').textContent = '👆 Tap "Check Patient" first!';
+            
+            // Reset message
+            document.getElementById('game-message').textContent = 'Remember: Check BEFORE giving medicine!';
+            document.getElementById('game-message').classList.remove('bg-green-100');
+            document.getElementById('game-message').classList.add('bg-purple-100');
+            
+            // Reset robot position
+            const robot = document.getElementById('game-robot');
+            robot.style.transform = 'translate(50px, 80px)';
+            
+            // Shuffle cards randomly
+            shuffleCards();
+        }
+        
+        function shuffleCards() {
+            const container = document.getElementById('sequence-game');
+            const cards = Array.from(container.children);
+            
+            // Fisher-Yates shuffle
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                container.insertBefore(cards[i], cards[j]);
+            }
+        }
+        
+        function playSequenceSound(isCorrect, stepNum) {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                if (isCorrect) {
+                    // Rising notes
+                    const frequencies = [440, 554, 659, 784, 988];
+                    oscillator.frequency.setValueAtTime(frequencies[stepNum - 1] || 440, audioContext.currentTime);
+                    oscillator.type = 'sine';
+                } else {
+                    // Error buzzer
+                    oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                    oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.1);
+                    oscillator.type = 'square';
+                }
+                
+                gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.2);
+            } catch (e) {}
+        }
+        
+        function playVictorySound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [523, 659, 784, 1047];
+                
+                notes.forEach((freq, i) => {
+                    setTimeout(() => {
+                        const osc = audioContext.createOscillator();
+                        const gain = audioContext.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioContext.destination);
+                        osc.frequency.value = freq;
+                        osc.type = 'sine';
+                        gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                        osc.start();
+                        osc.stop(audioContext.currentTime + 0.3);
+                    }, i * 100);
+                });
+            } catch (e) {}
+        }
+        
+        // Shuffle cards on load
+        document.addEventListener('DOMContentLoaded', () => {
+            shuffleCards();
+        });
+
+        // ============ ACTIVITIES (STEP 5) ============
+        function completeActivity(num) {
+            if (completedActivities.has(num)) return;
+            
+            completedActivities.add(num);
+            document.getElementById(`activity-check-${num}`).textContent = '✅';
+            
+            const total = completedActivities.size;
+            document.getElementById('activity-status').textContent = `${total}/3 Activities Done!`;
+            
+            // Auto-complete step 5 when all activities done
+            if (total === 3) {
+                setTimeout(() => completeStep(5), 500);
+            }
+        }
+
+        // ============ CONFETTI ============
+        function showConfetti() {
+            const colors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        // ============ VIDEO PLAYER ============
+        let videoPlaying = false;
+        let videoTimeout = null;
+        
+        function startVideo() {
+            if (videoPlaying) return;
+            videoPlaying = true;
+
+            playRobotSound();
+
+            const overlay = document.getElementById('playOverlay');
+            const robot = document.getElementById('videoRobot');
+            const status = document.getElementById('videoStatus');
+            const patientBubble = document.getElementById('patientBubble');
+            const patientEmoji = document.getElementById('patientEmoji');
+            const robotBubble = document.getElementById('robotBubble');
+            const robotSpeech = document.getElementById('robotSpeech');
+            const medicineBottle = document.getElementById('medicineBottle');
+            const heartDisplay = document.getElementById('heartDisplay');
+            const robotLight = document.getElementById('robotLight');
+
+            // Reset
+            robot.style.transform = 'translateX(100%)';
+            patientBubble.style.opacity = '0';
+            robotBubble.style.opacity = '0';
+            medicineBottle.style.opacity = '0';
+            heartDisplay.style.opacity = '0';
+            clearTimeout(videoTimeout);
+
+            // Update scene dots helper
+            function updateDot(step) {
+                for (let i = 0; i <= 4; i++) {
+                    const dot = document.getElementById('sceneDot' + i);
+                    if (dot) {
+                        dot.className = i === step ? 'w-3 h-3 rounded-full bg-blue-500' : 'w-3 h-3 rounded-full bg-gray-300';
+                    }
+                }
+            }
+
+            // Hide play button
+            overlay.style.opacity = '0';
+            overlay.style.transition = 'opacity 0.5s';
+            setTimeout(() => overlay.style.display = 'none', 500);
+
+            // Scene 0: Robot entering
+            status.innerHTML = '<p class="text-lg font-bold text-blue-600 animate-pulse">🤖 Robot arriving at patient room...</p>';
+            updateDot(0);
+            robotLight.style.fill = '#ef4444';
+
+            setTimeout(() => {
+                robot.style.transform = 'translateX(0)';
+                robotLight.style.fill = '#22c55e';
+            }, 500);
+
+            // Scene 1: Robot greets patient
+            setTimeout(() => {
+                status.innerHTML = '<p class="text-lg font-bold text-green-600">👋 Greeting patient...</p>';
+                updateDot(1);
+                robotSpeech.textContent = "Don't worry!";
+                robotBubble.style.opacity = '1';
+                patientBubble.style.opacity = '1';
+            }, 2000);
+
+            // Scene 2: Robot scans patient
+            setTimeout(() => {
+                status.innerHTML = '<p class="text-lg font-bold text-purple-600">👁️ Scanning patient...</p>';
+                updateDot(2);
+                robotSpeech.textContent = "Let me check...";
+
+                // Show heart display
+                heartDisplay.style.opacity = '1';
+                heartDisplay.style.transform = 'scale(1)';
+
+                // Animate heart rate
+                let heartRate = 72;
+                const heartInterval = setInterval(() => {
+                    heartRate += Math.floor(Math.random() * 5) - 2;
+                    document.getElementById('heartRate').textContent = heartRate;
+                }, 300);
+
+                // Stop after 1.5s
+                setTimeout(() => clearInterval(heartInterval), 1500);
+            }, 3500);
+
+            // Scene 3: Robot gets medicine
+            setTimeout(() => {
+                status.innerHTML = '<p class="text-lg font-bold text-orange-600">💊 Getting medicine...</p>';
+                updateDot(3);
+                robotSpeech.textContent = "Medicine time!";
+                medicineBottle.style.opacity = '1';
+            }, 5000);
+
+            // Scene 4: Patient gets better
+            setTimeout(() => {
+                status.innerHTML = '<p class="text-lg font-bold text-yellow-600">🎉 Patient is feeling better!</p>';
+                updateDot(4);
+                robotSpeech.textContent = "All better!";
+
+                // Change patient emoji to happy
+                patientEmoji.innerHTML = '<div class="text-5xl">😊</div>';
+
+                // Update patient bubble
+                patientBubble.innerHTML = '<p class="text-base font-bold">😊 Thank you!</p>';
+                patientBubble.style.opacity = '1';
+
+                // Pulse robot light
+                robotLight.style.animation = 'pulse 0.5s infinite';
+
+                // Victory!
+                playVictorySound();
+                showConfetti();
+            }, 6500);
+
+            // Reset button
+            setTimeout(() => {
+                status.innerHTML = '<p class="text-lg font-bold text-gray-600">👆 Tap play to watch again!</p>';
+                overlay.style.display = 'flex';
+                overlay.style.opacity = '1';
+                robot.style.transform = 'translateX(100%)';
+                patientBubble.style.opacity = '0';
+                robotBubble.style.opacity = '0';
+                medicineBottle.style.opacity = '0';
+                heartDisplay.style.opacity = '0';
+                robotLight.style.animation = 'none';
+                robotLight.style.fill = '#ef4444';
+                patientEmoji.innerHTML = '<div class="text-5xl">🧒</div><div class="absolute -right-4 top-6 text-2xl transform -rotate-45">🌡️</div>';
+                videoPlaying = false;
+                updateDot(-1);
+            }, 8500);
+        }
+
+        // ============ SOUND ============
+        function playRobotSound() {
+            // Use Web Audio API for simple beeps
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(440, audioContext.currentTime);
+            oscillator.frequency.setValueAtTime(880, audioContext.currentTime + 0.1);
+            oscillator.frequency.setValueAtTime(440, audioContext.currentTime + 0.2);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        // ============ ROBOT MEMORY MATCH GAME ============
+        let currentMode = 'easy';
+        const easySymbols = ['🤖', '💊', '🌡️', '🩺'];
+        const hardSymbols = ['🤖', '💊', '🌡️', '🩺', '💉', '🧊'];
+        let currentSymbols = [];
+        let memoryCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let moves = 0;
+        let canFlip = true;
+
+        function setGameMode(mode) {
+            currentMode = mode;
+            const easyBtn = document.getElementById('mode-easy');
+            const hardBtn = document.getElementById('mode-hard');
+            
+            if (mode === 'easy') {
+                easyBtn.classList.add('bg-green-300', 'border-green-500');
+                easyBtn.classList.remove('bg-green-100', 'border-green-300');
+                hardBtn.classList.add('bg-red-50', 'border-red-300');
+                hardBtn.classList.remove('bg-red-200', 'border-red-500');
+            } else {
+                hardBtn.classList.add('bg-red-200', 'border-red-500');
+                hardBtn.classList.remove('bg-red-50', 'border-red-300');
+                easyBtn.classList.add('bg-green-100', 'border-green-300');
+                easyBtn.classList.remove('bg-green-300', 'border-green-500');
+            }
+            
+            initMemoryGame();
+        }
+
+        function initMemoryGame() {
+            // Reset game state
+            memoryCards = [];
+            flippedCards = [];
+            matchedPairs = 0;
+            moves = 0;
+            canFlip = true;
+            
+            // Set symbols based on mode
+            currentSymbols = currentMode === 'easy' ? [...easySymbols] : [...hardSymbols];
+            
+            // Create pairs and shuffle
+            const pairs = [...currentSymbols, ...currentSymbols];
+            memoryCards = shuffleArray(pairs);
+            
+            // Update display
+            document.getElementById('memory-moves').textContent = '0';
+            document.getElementById('memory-matches').textContent = `0/${currentSymbols.length}`;
+            document.getElementById('memory-stars').textContent = '★★★';
+            document.getElementById('memory-win').classList.add('hidden');
+            
+            // Update grid columns based on mode
+            const gameGrid = document.getElementById('memory-game');
+            gameGrid.innerHTML = '';
+            
+            // Render cards
+            memoryCards.forEach((symbol, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card aspect-square bg-blue-400 rounded-xl flex items-center justify-center cursor-pointer touch-target text-3xl shadow-lg transition-all duration-300 hover:scale-105';
+                card.dataset.index = index;
+                card.dataset.symbol = symbol;
+                card.innerHTML = '❓';
+                card.onclick = () => flipCard(card, index);
+                gameGrid.appendChild(card);
+            });
+            
+            playRobotSound();
+        }
+
+        function flipCard(card, index) {
+            if (!canFlip) return;
+            if (card.classList.contains('flipped')) return;
+            if (card.classList.contains('matched')) return;
+            
+            // Flip the card
+            card.classList.add('flipped');
+            card.innerHTML = memoryCards[index];
+            card.classList.remove('bg-blue-400');
+            card.classList.add('bg-white');
+            flippedCards.push({ card, index, symbol: memoryCards[index] });
+            
+            // Play flip sound
+            playFlipSound();
+            
+            // Check for match when 2 cards are flipped
+            if (flippedCards.length === 2) {
+                moves++;
+                document.getElementById('memory-moves').textContent = moves;
+                updateStars();
+                
+                canFlip = false;
+                
+                const [first, second] = flippedCards;
+                
+                if (first.symbol === second.symbol) {
+                    // Match found!
+                    matchedPairs++;
+                    document.getElementById('memory-matches').textContent = `${matchedPairs}/${currentSymbols.length}`;
+                    
+                    first.card.classList.add('matched', 'bg-green-200');
+                    second.card.classList.add('matched', 'bg-green-200');
+                    
+                    playMatchSound();
+                    
+                    flippedCards = [];
+                    canFlip = true;
+                    
+                    // Check for win
+                    if (matchedPairs === currentSymbols.length) {
+                        setTimeout(() => {
+                            document.getElementById('memory-win').classList.remove('hidden');
+                            playVictorySound();
+                            showConfetti();
+                            completeStep(4);
+                        }, 500);
+                    }
+                } else {
+                    // No match - flip back
+                    setTimeout(() => {
+                        first.card.classList.remove('flipped', 'bg-white');
+                        first.card.classList.add('bg-blue-400');
+                        first.card.innerHTML = '❓';
+                        
+                        second.card.classList.remove('flipped', 'bg-white');
+                        second.card.classList.add('bg-blue-400');
+                        second.card.innerHTML = '❓';
+                        
+                        flippedCards = [];
+                        canFlip = true;
+                    }, 1000);
+                }
+            }
+        }
+
+        function updateStars() {
+            const stars = document.getElementById('memory-stars');
+            const totalPairs = currentSymbols.length;
+            // Easy mode: 4 pairs, good under 6 moves, Hard mode: 6 pairs, good under 9 moves
+            const goodMoves = currentMode === 'easy' ? 6 : 9;
+            const okMoves = currentMode === 'easy' ? 10 : 15;
+            const fairMoves = currentMode === 'easy' ? 14 : 20;
+            
+            if (moves <= goodMoves) {
+                stars.textContent = '★★★';
+                stars.className = 'text-2xl font-bold text-yellow-800';
+            } else if (moves <= okMoves) {
+                stars.textContent = '★★☆';
+                stars.className = 'text-2xl font-bold text-yellow-600';
+            } else if (moves <= fairMoves) {
+                stars.textContent = '★☆☆';
+                stars.className = 'text-2xl font-bold text-yellow-500';
+            } else {
+                stars.textContent = '☆☆☆';
+                stars.className = 'text-2xl font-bold text-gray-400';
+            }
+        }
+
+        function shuffleArray(array) {
+            const newArr = [...array];
+            for (let i = newArr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+            }
+            return newArr;
+        }
+
+        function playFlipSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                osc.frequency.value = 660;
+                osc.type = 'sine';
+                gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+                osc.start();
+                osc.stop(audioContext.currentTime + 0.15);
+            } catch (e) {}
+        }
+
+        function playMatchSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [523, 659, 784];
+                notes.forEach((freq, i) => {
+                    setTimeout(() => {
+                        const osc = audioContext.createOscillator();
+                        const gain = audioContext.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioContext.destination);
+                        osc.frequency.value = freq;
+                        osc.type = 'sine';
+                        gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                        osc.start();
+                        osc.stop(audioContext.currentTime + 0.2);
+                    }, i * 80);
+                });
+            } catch (e) {}
+        }
+
+        // ============ EXIT ============
+        function exitCelebration() {
+            alert('🎉 Congratulations, Rookie! You completed the AI Medical Robots mission! 🤖💙');
+        }
+
+        // ============ SCROLL TRACKING ============
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('section[id]');
+            const scrollPos = window.scrollY + 200;
+            
+            sections.forEach(section => {
+                const top = section.offsetTop;
+                const height = section.offsetHeight;
+                const id = section.getAttribute('id');
+                
+                if (scrollPos >= top && scrollPos < top + height) {
+                    const stepNum = id.split('-')[1];
+                    // Highlight current step in progress bar
+                    for (let i = 1; i <= 6; i++) {
+                        const badge = document.getElementById(`step-badge-${i}`);
+                        if (parseInt(stepNum) === i) {
+                            badge.classList.add('ring-4', 'ring-blue-400');
+                        } else {
+                            badge.classList.remove('ring-4', 'ring-blue-400');
+                        }
+                    }
+                }
+            });
+        });
+
+        // ============ INITIALIZATION ============
+        window.addEventListener('DOMContentLoaded', () => {
+            // Set default mode
+            setGameMode('easy');
+        });
+    </script>
+
+</body>
+</html>
